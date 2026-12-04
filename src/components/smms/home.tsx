@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useSession } from "./session";
 import { getMealStatus, meals, messes } from "@/lib/smms-config";
 import food from "@/assets/kerala-thali.asset.json";
+import { MenuPreview } from "./menu";
 export function HomePage() {
   const { session } = useSession();
   const [now, setNow] = useState<Date | null>(null);
@@ -88,6 +89,7 @@ export function HomePage() {
           </article>
         ))}
       </div>
+      <MenuPreview now={now} />
       <div className="mt-8 grid gap-7 lg:grid-cols-[1.2fr_1fr]">
         <section>
           <h2 className="mb-4 text-lg font-bold">A fresh plate, every day</h2>

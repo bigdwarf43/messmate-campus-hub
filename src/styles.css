@@ -246,6 +246,117 @@
 .mobile-tabs {
   display: none;
 }
+.day-tabs {
+  display: flex;
+  gap: 4px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 12px;
+  padding: 5px;
+}
+.meal-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+}
+.meal-tab {
+  height: 44px;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--muted-foreground);
+}
+.meal-tab.selected {
+  border-bottom-color: var(--primary);
+  color: var(--primary);
+  background: transparent;
+}
+.food-card-trigger {
+  display: block;
+  width: 100%;
+  height: auto;
+  text-align: left;
+  padding: 20px;
+  white-space: normal;
+  border-radius: 0;
+}
+.diet-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 500;
+}
+.diet-veg {
+  color: var(--low);
+}
+.diet-egg {
+  color: var(--moderate);
+}
+.diet-nonveg {
+  color: var(--full);
+}
+.diet-symbol {
+  width: 13px;
+  height: 13px;
+  border: 1px solid currentColor;
+  display: grid;
+  place-items: center;
+}
+.diet-symbol > span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.nutrition-badge {
+  padding: 3px 6px;
+  background: var(--secondary);
+  color: var(--primary);
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 500;
+}
+.nutrition-bar {
+  display: block;
+  width: 100%;
+  height: 5px;
+  border: none;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--muted);
+  appearance: none;
+}
+.nutrition-bar::-webkit-progress-bar {
+  background: var(--muted);
+  border-radius: 4px;
+}
+.nutrition-bar::-webkit-progress-value {
+  background: var(--nutrient-color);
+  border-radius: 4px;
+}
+.nutrition-bar::-moz-progress-bar {
+  background: var(--nutrient-color);
+  border-radius: 4px;
+}
+.nutrient-protein {
+  --nutrient-color: var(--primary);
+}
+.nutrient-carbs {
+  --nutrient-color: var(--saffron);
+}
+.nutrient-fat {
+  --nutrient-color: var(--high);
+}
+.nutrient-fibre {
+  --nutrient-color: var(--low);
+}
+.meal-total {
+  background: var(--secondary);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+}
 .fade-in {
   animation: appear 350ms ease-out both;
 }

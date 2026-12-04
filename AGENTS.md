@@ -36,3 +36,4 @@ use the editor.
 - Keep campus rules and pure validation/time helpers in the shared SMMS configuration module so screens and tests use one source of truth.
 - Use a browser-only session context with effect-based localStorage hydration; the root shell displays demo login or the shared navigation with an Outlet, avoiding real authentication and SSR storage access.
 - Keep each content page in a distinct TanStack file route with its own head metadata; shared SMMS screen components provide the presentation.
+- Keep food nutrition and the weekly schedule in separate typed data files linked by stable item ids; shared pure menu helpers keep filters, totals and Home previews consistent.
