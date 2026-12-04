@@ -103,14 +103,14 @@ export function generateArrivals(now: Date, messId: MessId, mealName: MealName) 
     counts[entry.index] = (counts[entry.index] ?? 0) + 1;
   return counts;
 }
-export function crowdLevel(occupied: number, capacity: number, queue: number): CrowdLevel {
+export function crowdLevel(occupied: number, capacity: number, queue: number, thresholds: CrowdThresholds = DEFAULT_THRESHOLDS): CrowdLevel {
   const ratio = occupied / capacity;
-  if (queue > 0 || ratio >= 0.95) return "Full";
-  if (ratio >= 0.75) return "High";
-  if (ratio >= 0.4) return "Moderate";
+  if (queue > 0 || ratio >= thresholds.full / 100) return "Full";
+  if (ratio >= thresholds.high / 100) return "High";
+  if (ratio >= thresholds.moderate / 100) return "Moderate";
   return "Low";
 }
-export function occupancyFromRaw(raw: number, capacity: number, duration: number) {
+export function occupancyFromRaw(raw: number, capacity: number, duration: number, thresholds: CrowdThresholds = DEFAULT_THRESHOLDS) {
   const safeRaw = Math.max(0, raw);
   const occupied = Math.min(safeRaw, capacity);
   const queue = Math.max(0, safeRaw - capacity);
@@ -121,7 +121,7 @@ export function occupancyFromRaw(raw: number, capacity: number, duration: number
     queue,
     estimatedWaitMinutes: queue === 0 ? 0 : Math.ceil((queue * duration) / capacity),
     percentage: (occupied / capacity) * 100,
-    level: crowdLevel(occupied, capacity, queue),
+    level: crowdLevel(occupied, capacity, queue, thresholds),
   };
 }
 export function estimateMess(
@@ -129,11 +129,13 @@ export function estimateMess(
   messId: MessId,
   durations: DiningDurations = DEFAULT_DURATIONS,
   scans: readonly ManualScan[] = [],
+  settings: SimulationSettings = DEFAULT_SETTINGS,
 ) {
-  const mess = messes.find((mess) => mess.id === messId);
-  if (!mess) throw new Error("Unknown mess");
+  const configuredMess = messes.find((mess) => mess.id === messId);
+  if (!configuredMess) throw new Error("Unknown mess");
+  const mess = { ...configuredMess, seats: settings.capacities[messId] };
   const status = getMealStatus(now);
-  const empty = occupancyFromRaw(0, mess.seats, durations[status.meal.name]);
+  const empty = occupancyFromRaw(0, mess.seats, durations[status.meal.name], settings.thresholds);
   if (!status.serving)
     return {
       ...empty,
@@ -160,7 +162,7 @@ export function estimateMess(
     )
     .reduce((sum, scan) => sum + Math.max(0, scan.count ?? 1), 0);
   return {
-    ...occupancyFromRaw(raw + manual, mess.seats, duration),
+    ...occupancyFromRaw(raw + manual, mess.seats, duration, settings.thresholds),
     mess,
     open: true,
     nextOpening: "",
@@ -170,10 +172,11 @@ export function crowdBoard(
   now: Date,
   durations: DiningDurations = DEFAULT_DURATIONS,
   scans: readonly ManualScan[] = [],
+  settings: SimulationSettings = DEFAULT_SETTINGS,
 ) {
   return messes.map((mess) => {
-    const current = estimateMess(now, mess.id, durations, scans);
-    const previous = estimateMess(new Date(now.getTime() - 5 * 60000), mess.id, durations, scans);
+    const current = estimateMess(now, mess.id, durations, scans, settings);
+    const previous = estimateMess(new Date(now.getTime() - 5 * 60000), mess.id, durations, scans, settings);
     return {
       ...current,
       trend:
@@ -203,8 +206,8 @@ export function parseDurations(value: unknown): DiningDurations {
     if (
       typeof candidate === "number" &&
       Number.isInteger(candidate) &&
-      candidate >= 1 &&
-      candidate <= 120
+      candidate >= 5 &&
+      candidate <= 45
     )
       result[meal.name] = candidate;
   }
@@ -228,4 +231,46 @@ export function dateForWeekday(now: Date, index: number) {
   return campusDateKey(
     new Date(atCampusMinute(key, 720).getTime() + (index - mondayIndex) * 86400000),
   );
+}
+
+export type CrowdThresholds = { moderate: number; high: number; full: number };
+export type SimulationSettings = { capacities: Record<MessId, number>; thresholds: CrowdThresholds };
+export const DEFAULT_THRESHOLDS: CrowdThresholds = { moderate: 40, high: 75, full: 95 };
+export const DEFAULT_SETTINGS: SimulationSettings = { capacities: { 'phase-5':350, j:250, h:200 }, thresholds: DEFAULT_THRESHOLDS };
+export const SCANS_KEY = 'smms.kiosk-scans';
+export const SETTINGS_KEY = 'smms.simulation-settings';
+export const ALERTS_KEY = 'smms.crowd-alerts';
+export const FEEDBACK_KEY = 'smms.feedback';
+export const CLOCK_KEY = 'smms.demo-clock';
+export const RESET_DATA_KEYS = [SCANS_KEY, FEEDBACK_KEY, ALERTS_KEY] as const;
+export type KioskScan = ManualScan & { id:string; maskedId:string };
+export type CrowdAlert = { messId:MessId; target:'Low'|'Moderate'; above:boolean };
+export function validThresholds(value:CrowdThresholds) { return [value.moderate,value.high,value.full].every(v=>Number.isFinite(v)) && value.moderate>0 && value.moderate<value.high && value.high<value.full && value.full<=100; }
+export function parseSettings(value:unknown):SimulationSettings {
+  const result:SimulationSettings={capacities:{...DEFAULT_SETTINGS.capacities},thresholds:{...DEFAULT_THRESHOLDS}};
+  if (typeof value !== 'object' || !value) return result;
+  const capacities=Reflect.get(value,'capacities');
+  if (typeof capacities==='object' && capacities) for (const mess of messes) { const v=Reflect.get(capacities,mess.id); if (typeof v==='number' && Number.isInteger(v) && v>=1 && v<=5000) result.capacities[mess.id]=v; }
+  const thresholds=Reflect.get(value,'thresholds');
+  if (typeof thresholds==='object' && thresholds) { const m=Reflect.get(thresholds,'moderate'), h=Reflect.get(thresholds,'high'), f=Reflect.get(thresholds,'full'); if (typeof m==='number' && typeof h==='number' && typeof f==='number' && validThresholds({moderate:m,high:h,full:f})) result.thresholds={moderate:m,high:h,full:f}; }
+  return result;
+}
+export function makeScans(messId:MessId,timestamp:number,count:number,random:()=>number,id:()=>string):KioskScan[] {
+  return Array.from({length:count},()=>({messId,timestamp,id:id(),maskedId:`IIMK-2025-••${Math.floor(random()*100).toString().padStart(2,'0')}`}));
+}
+export function parseScans(value:unknown):KioskScan[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((v:unknown)=>{ if (typeof v!=='object' || !v) return []; const messId=Reflect.get(v,'messId'), timestamp=Reflect.get(v,'timestamp'), id=Reflect.get(v,'id'), maskedId=Reflect.get(v,'maskedId'); if (!messes.some(m=>m.id===messId) || typeof timestamp!=='number' || !Number.isFinite(timestamp) || typeof id!=='string' || typeof maskedId!=='string' || !/^IIMK-2025-••\d{2}$/.test(maskedId)) return []; return [{messId:messId as MessId,timestamp,id,maskedId}]; });
+}
+export function alertAbove(level:CrowdLevel,target:CrowdAlert['target']) { if(level==='Closed') return null; const ranks={Low:0,Moderate:1,High:2,Full:3}; return ranks[level]>ranks[target]; }
+export function updateAlert(alert:CrowdAlert,level:CrowdLevel) {
+  const above=alertAbove(level,alert.target);
+  if(above===null) return {alert,fire:false};
+  return {alert:{...alert,above},fire:alert.above && !above};
+}
+export function parseAlerts(value:unknown):CrowdAlert[] {
+  if(!Array.isArray(value)) return [];
+  const result:CrowdAlert[]=[];
+  for(const v of value) { if(typeof v!=='object' || !v) continue; const messId=Reflect.get(v,'messId'),target=Reflect.get(v,'target'),above=Reflect.get(v,'above'); if(messes.some(m=>m.id===messId) && (target==='Low'||target==='Moderate') && typeof above==='boolean' && !result.some(a=>a.messId===messId)) result.push({messId:messId as MessId,target,above}); }
+  return result;
 }

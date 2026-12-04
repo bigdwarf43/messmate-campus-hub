@@ -20,3 +20,9 @@
 - [x] Home crowd cards, recommendation, trends and estimation tooltip
 - [x] Saved dining-duration settings and shared Menu/Insights time
 - [x] Rule tests and signed-in showcase verification
+
+# Kiosk, live settings and alerts
+- [ ] Saved individual/group entry scans, reader animation and last-15 log
+- [ ] Dining sliders (5–45), capacities, ordered thresholds and demo-data reset
+- [ ] Persistent crowd-drop subscriptions, one-shot/re-arm logic, toasts and optional browser notifications
+- [ ] Rule tests and signed-in end-to-end verification
