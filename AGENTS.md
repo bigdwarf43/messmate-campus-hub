@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,4 +28,11 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
+
+## Application structure
+
+- Keep campus rules and pure validation/time helpers in the shared SMMS configuration module so screens and tests use one source of truth.
+- Use a browser-only session context with effect-based localStorage hydration; the root shell displays demo login or the shared navigation with an Outlet, avoiding real authentication and SSR storage access.
+- Keep each content page in a distinct TanStack file route with its own head metadata; shared SMMS screen components provide the presentation.
