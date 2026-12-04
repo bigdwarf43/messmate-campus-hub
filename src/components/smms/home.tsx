@@ -1,19 +1,15 @@
-import { useEffect, useState } from "react";
-import { Clock, ArrowUpRight, Utensils, Users, Leaf, CalendarDays } from "lucide-react";
+import { Clock, ArrowUpRight, Utensils, Leaf, CalendarDays } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useSession } from "./session";
-import { getMealStatus, meals, messes } from "@/lib/smms-config";
+import { getMealStatus, meals } from "@/lib/smms-config";
 import food from "@/assets/kerala-thali.asset.json";
 import { MenuPreview } from "./menu";
+import { useSimulation } from "./simulation-context";
+import { CrowdBoard } from "./crowd-board";
 export function HomePage() {
   const { session } = useSession();
-  const [now, setNow] = useState<Date | null>(null);
-  useEffect(() => {
-    setNow(new Date());
-    const timer = setInterval(() => setNow(new Date()), 30000);
-    return () => clearInterval(timer);
-  }, []);
+  const { now } = useSimulation();
   const status = now ? getMealStatus(now) : null;
   return (
     <>
@@ -65,30 +61,7 @@ export function HomePage() {
           </Link>
         </Button>
       </section>
-      <div className="mt-9 mb-5 flex items-center justify-between">
-        <h2 className="text-xl font-bold">Your campus messes</h2>
-        <span className="text-xs text-muted-foreground">3 messes · 800 seats</span>
-      </div>
-      <div className="grid gap-4 lg:grid-cols-3">
-        {messes.map((mess) => (
-          <article key={mess.id} className="panel p-6">
-            <div className="flex items-center justify-between">
-              <span className="grid h-11 w-11 place-items-center rounded-xl bg-muted font-display text-sm font-bold text-primary">
-                {mess.short}
-              </span>
-              <span className="text-[10px] font-medium text-muted-foreground">CAMPUS MESS</span>
-            </div>
-            <h3 className="mt-5 text-lg font-bold">{mess.name}</h3>
-            <p className="mt-1 text-xs text-muted-foreground">{mess.location}</p>
-            <div className="mt-5 flex items-center gap-2 border-t pt-4 text-xs text-muted-foreground">
-              <Users size={15} />
-              <span>
-                <strong className="font-semibold text-foreground">{mess.seats}</strong> dining seats
-              </span>
-            </div>
-          </article>
-        ))}
-      </div>
+      <CrowdBoard />
       <MenuPreview now={now} />
       <div className="mt-8 grid gap-7 lg:grid-cols-[1.2fr_1fr]">
         <section>

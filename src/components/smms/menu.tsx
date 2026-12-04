@@ -4,6 +4,8 @@ import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import type { DayName, MealName, FoodItem } from "@/data/menu-types";
 import { meals } from "@/lib/smms-config";
+import { useSimulation } from "./simulation-context";
+import { ClockLabel } from "./demo-controls";
 import {
   days,
   getMenuDefaults,
@@ -85,12 +87,18 @@ function FoodCard({ item }: { item: FoodItem }) {
   );
 }
 export function MenuPage() {
+  const { now } = useSimulation();
   const [selection, setSelection] = useState<{ day: DayName; meal: MealName } | null>(null);
   const [filter, setFilter] = useState<MenuFilter>("All");
+  const defaults = now ? getMenuDefaults(now) : null;
+  const clockDay = defaults?.day;
+  const clockMeal = defaults?.meal;
   useEffect(() => {
-    const defaults = getMenuDefaults(new Date());
-    setSelection({ day: defaults.day, meal: defaults.meal });
-  }, []);
+    if (clockDay && clockMeal) {
+      setSelection({ day: clockDay, meal: clockMeal });
+      setFilter("All");
+    }
+  }, [clockDay, clockMeal]);
   if (!selection)
     return <div className="py-8 text-sm text-muted-foreground">Loading campus menu…</div>;
   const items = getMenuItems(selection.day, selection.meal);
@@ -110,6 +118,9 @@ export function MenuPage() {
           <Utensils size={15} />
           Common menu · All three messes
         </span>
+      </div>
+      <div className="mt-4">
+        <ClockLabel />
       </div>
       <div className="day-tabs mt-8" role="tablist" aria-label="Day">
         {days.map((day) => (

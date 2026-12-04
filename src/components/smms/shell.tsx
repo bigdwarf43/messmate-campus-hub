@@ -25,6 +25,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useSession } from "./session";
 import { Brand, Login, PrototypePill } from "./login";
+import { SimulationProvider } from "./simulation-context";
+import { DemoControls } from "./demo-controls";
 const navigation = [
   { to: "/", label: "Home", icon: Home },
   { to: "/menu", label: "Menu", icon: Utensils },
@@ -35,6 +37,13 @@ const navigation = [
   { to: "/settings", label: "Settings", icon: Settings },
 ] as const;
 export function AppShell() {
+  return (
+    <SimulationProvider>
+      <AppShellContent />
+    </SimulationProvider>
+  );
+}
+function AppShellContent() {
   const { session, ready, logout, setRole } = useSession();
   const { pathname } = useLocation();
   if (!ready)
@@ -152,6 +161,7 @@ export function AppShell() {
           </span>
         </footer>
       </div>
+      <DemoControls />
       <nav className="mobile-tabs" aria-label="Mobile navigation">
         {navigation.map((item) => (
           <Link

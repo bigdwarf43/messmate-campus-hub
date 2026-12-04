@@ -10,6 +10,8 @@ import {
 } from "lucide-react";
 import { useSession } from "./session";
 import { EMAIL_DOMAIN, meals, messes } from "@/lib/smms-config";
+import { useSimulation } from "./simulation-context";
+import { ClockLabel } from "./demo-controls";
 const pages = {
   menu: {
     title: "Menu",
@@ -54,6 +56,11 @@ export function PlaceholderPage({ page }: { page: keyof typeof pages }) {
     <>
       <h1 className="text-3xl font-bold">{config.title}</h1>
       <p className="mt-3 text-sm text-muted-foreground">{config.subtitle}</p>
+      {page === "insights" && (
+        <div className="mt-4">
+          <ClockLabel />
+        </div>
+      )}
       <div className="mt-14 flex min-h-72 flex-col items-center justify-center text-center">
         <span className="grid h-20 w-20 place-items-center rounded-2xl bg-secondary text-primary">
           <config.icon size={34} strokeWidth={1.5} />
@@ -77,6 +84,7 @@ export function PlaceholderPage({ page }: { page: keyof typeof pages }) {
 }
 export function SettingsPage() {
   const { session } = useSession();
+  const { durations, setDuration, storageError } = useSimulation();
   return (
     <>
       <h1 className="text-3xl font-bold">Settings</h1>
@@ -111,6 +119,39 @@ export function SettingsPage() {
             </div>
           ))}
         </div>
+      </section>
+      <section className="mt-8">
+        <h2 className="mb-2 text-lg font-bold">Average dining duration</h2>
+        <p className="mb-4 text-xs leading-6 text-muted-foreground">
+          Minutes used to estimate occupancy from entry-only scans.
+        </p>
+        <div className="panel divide-y px-6">
+          {meals.map((meal) => (
+            <div key={meal.name} className="flex items-center justify-between gap-4 py-4">
+              <label htmlFor={`duration-${meal.name}`} className="text-sm">
+                {meal.name}
+              </label>
+              <div className="flex items-center gap-2">
+                <input
+                  id={`duration-${meal.name}`}
+                  type="number"
+                  min={1}
+                  max={120}
+                  step={1}
+                  className="duration-input"
+                  value={durations[meal.name]}
+                  onChange={(e) => setDuration(meal.name, Number(e.target.value))}
+                />
+                <span className="text-xs text-muted-foreground">min</span>
+              </div>
+            </div>
+          ))}
+        </div>
+        <p className="mt-3 text-xs text-muted-foreground" role="status">
+          {storageError
+            ? "Browser storage is unavailable. Changes apply to this session only."
+            : "Saved in this browser · Crowd estimates update automatically."}
+        </p>
       </section>
       <section className="mt-8">
         <h2 className="mb-4 text-lg font-bold">Campus messes</h2>
