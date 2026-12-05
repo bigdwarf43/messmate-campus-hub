@@ -1,6 +1,6 @@
 import { foodItems } from "@/data/food-items";
 import { weeklyMenu } from "@/data/weekly-menu";
-import type { DayName, MealName, FoodItem } from "@/data/menu-types";
+import type { DayName, MealName, FoodItem, MenuData } from "@/data/menu-types";
 import { getMealStatus } from "./smms-config";
 export const days: readonly DayName[] = [
   "Monday",
@@ -12,9 +12,10 @@ export const days: readonly DayName[] = [
   "Sunday",
 ];
 export type MenuFilter = "All" | "Veg only" | "Non-Veg" | "High protein";
-export function getMenuItems(day: DayName, meal: MealName): FoodItem[] {
-  return weeklyMenu[day][meal].flatMap((id) => {
-    const item = foodItems.find((item) => item.id === id);
+export const defaultMenuData: MenuData = { items: foodItems, schedule: weeklyMenu };
+export function getMenuItems(day: DayName, meal: MealName, data: MenuData = defaultMenuData): FoodItem[] {
+  return data.schedule[day][meal].flatMap((id) => {
+    const item = data.items.find((item) => item.id === id);
     return item ? [item] : [];
   });
 }

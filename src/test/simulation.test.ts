@@ -96,7 +96,7 @@ describe("Occupancy and queue rules", () => {
     });
   });
   it("counts only the last D minutes of arrivals", () => {
-    const now = new Date("2026-12-07T13:00:00+05:30");
+    const now = new Date("2026-12-07T13:30:00+05:30");
     const arrivals = generateArrivals(now, "j", "Lunch");
     const result = estimateMess(now, "j");
     expect(result.rawOccupancy).toBe(arrivals.slice(6, 31).reduce((a, b) => a + b, 0));
@@ -148,10 +148,10 @@ describe("Occupancy and queue rules", () => {
     expect(estimateMess(new Date("2026-12-07T11:00:00+05:30"), "j")).toMatchObject({
       open: false,
       level: "Closed",
-      nextOpening: "Lunch at 12:30",
+      nextOpening: "Lunch at 13:00",
     });
     expect(estimateMess(new Date("2026-12-07T22:00:00+05:30"), "j").nextOpening).toBe(
-      "Tomorrow · Breakfast at 07:30",
+      "Tomorrow · Breakfast at 08:00",
     );
   });
   it("closes exactly at meal end", () => {
@@ -167,10 +167,10 @@ describe("Occupancy and queue rules", () => {
   });
   it("compares trend to five minutes ago", () => {
     expect(
-      crowdBoard(new Date("2026-12-07T12:50:00+05:30")).every((m) => m.trend === "Filling up"),
+      crowdBoard(new Date("2026-12-07T13:20:00+05:30")).every((m) => m.trend === "Filling up"),
     ).toBe(true);
     expect(
-      crowdBoard(new Date("2026-12-07T14:20:00+05:30")).every((m) => m.trend === "Emptying"),
+      crowdBoard(new Date("2026-12-07T14:50:00+05:30")).every((m) => m.trend === "Emptying"),
     ).toBe(true);
   });
   it("rounds displayed estimates to the nearest five", () => {

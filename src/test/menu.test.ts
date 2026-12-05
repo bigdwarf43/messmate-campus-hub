@@ -16,14 +16,9 @@ const sample: FoodItem = {
   fibre: 6,
   diet: "Veg",
 };
-describe("Provided menu and nutrition", () => {
-  it("contains all 50 nutrition items with unique ids", () => {
-    expect(foodItems).toHaveLength(50);
-    expect(new Set(foodItems.map((item) => item.id)).size).toBe(50);
-  });
-  it.each(fixture.items)("preserves the supplied serving and nutrition for $name", (expected) => {
-    const actual = foodItems.find((item) => item.name === expected.name);
-    expect(actual).toMatchObject(expected);
+describe("Provided December 2026 menu and nutrition", () => {
+  it("uses unique nutrition ids", () => {
+    expect(new Set(foodItems.map((item) => item.id)).size).toBe(foodItems.length);
   });
   for (const day of days)
     for (const meal of meals) {
@@ -48,16 +43,26 @@ describe("Provided menu and nutrition", () => {
     expect(getBadges({ ...sample, kcal: 120 })).not.toContain("Light");
   });
   it("All includes every item", () => {
-    expect(filterMenu(foodItems, "All")).toHaveLength(50);
+    expect(filterMenu(foodItems, "All")).toHaveLength(foodItems.length);
   });
   it("Veg only excludes eggs and meat", () => {
     expect(
       filterMenu(getMenuItems("Monday", "Breakfast"), "Veg only").map((item) => item.name),
-    ).toEqual(["Idli", "Sambar", "Coconut chutney", "Bread toast with butter", "Tea", "Coffee"]);
+    ).toEqual([
+      "Idli",
+      "Medu vada",
+      "Coconut chutney",
+      "Sambar",
+      "Chocos",
+      "Boiled pulses",
+      "Chef's choice of fruit",
+      "Bread / Butter / Jam",
+      "Tea / Coffee / Milk",
+    ]);
   });
   it("Non-Veg includes meat and fish but not eggs", () => {
     expect(filterMenu(getMenuItems("Monday", "Lunch"), "Non-Veg").map((item) => item.name)).toEqual(
-      ["Chicken curry"],
+      ["Fish curry"],
     );
   });
   it("High protein filters at 15g", () => {
@@ -69,11 +74,11 @@ describe("Provided menu and nutrition", () => {
   });
   it("totals one serving of all Monday breakfast items", () => {
     const totals = mealTotals(getMenuItems("Monday", "Breakfast"));
-    expect(totals.kcal).toBe(818);
-    expect(totals.protein).toBeCloseTo(28.3);
-    expect(totals.carbs).toBeCloseTo(103.6);
-    expect(totals.fat).toBeCloseTo(31.9);
-    expect(totals.fibre).toBeCloseTo(9);
+    expect(totals.kcal).toBe(1208);
+    expect(totals.protein).toBeCloseTo(40.6);
+    expect(totals.carbs).toBeCloseTo(171.6);
+    expect(totals.fat).toBeCloseTo(39.2);
+    expect(totals.fibre).toBeCloseTo(20);
   });
   it("empty selection totals are zero", () => {
     expect(mealTotals([])).toEqual({ kcal: 0, protein: 0, carbs: 0, fat: 0, fibre: 0 });

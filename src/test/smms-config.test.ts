@@ -37,10 +37,10 @@ describe("SMMS campus rules", () => {
     expect(messes.find((m) => m.name === "H Mess")?.seats).toBe(200);
   });
   it.each([
-    ["Breakfast", "07:30", "09:30"],
-    ["Lunch", "12:30", "14:30"],
-    ["Evening Snacks", "16:30", "17:30"],
-    ["Dinner", "19:30", "21:30"],
+    ["Breakfast", "08:00", "10:30"],
+    ["Lunch", "13:00", "15:00"],
+    ["Evening Snacks", "16:30", "18:00"],
+    ["Dinner", "20:00", "22:00"],
   ])("configures %s at %s–%s", (name, start, end) => {
     expect(meals.find((m) => m.name === name)).toEqual({ name, start, end });
   });
@@ -51,14 +51,14 @@ describe("SMMS campus rules", () => {
       tomorrow: false,
     });
   });
-  it("shows the next meal at the end of a serving window", () => {
-    expect(getMealStatus(new Date("2026-12-04T09:00:00Z"))).toMatchObject({
+  it("shows the next meal between lunch and evening snacks", () => {
+    expect(getMealStatus(new Date("2026-12-04T10:00:00Z"))).toMatchObject({
       meal: { name: "Evening Snacks" },
       serving: false,
     });
   });
   it("shows tomorrow breakfast after dinner ends", () => {
-    expect(getMealStatus(new Date("2026-12-04T16:00:00Z"))).toMatchObject({
+    expect(getMealStatus(new Date("2026-12-04T16:30:00Z"))).toMatchObject({
       meal: { name: "Breakfast" },
       serving: false,
       tomorrow: true,

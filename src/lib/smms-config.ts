@@ -14,10 +14,10 @@ export const messes = [
   { id: "h", name: "H Mess", seats: 200, location: "H Block · Campus dining", short: "H" },
 ] as const;
 export const meals = [
-  { name: "Breakfast", start: "07:30", end: "09:30" },
-  { name: "Lunch", start: "12:30", end: "14:30" },
-  { name: "Evening Snacks", start: "16:30", end: "17:30" },
-  { name: "Dinner", start: "19:30", end: "21:30" },
+  { name: "Breakfast", start: "08:00", end: "10:30" },
+  { name: "Lunch", start: "13:00", end: "15:00" },
+  { name: "Evening Snacks", start: "16:30", end: "18:00" },
+  { name: "Dinner", start: "20:00", end: "22:00" },
 ] as const;
 export function isInstitutionalEmail(value: string) {
   const email = value.trim().toLowerCase();

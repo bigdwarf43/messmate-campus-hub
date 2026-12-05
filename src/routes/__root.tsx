@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SessionProvider } from "@/components/smms/session";
+import { MenuProvider } from "@/components/smms/menu-context";
 import { AppShell } from "@/components/smms/shell";
 
 function NotFoundComponent() {
@@ -129,9 +130,11 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <SessionProvider>
-        <AppShell />
-      </SessionProvider>
+      <MenuProvider>
+        <SessionProvider>
+          <AppShell />
+        </SessionProvider>
+      </MenuProvider>
     </QueryClientProvider>
   );
 }

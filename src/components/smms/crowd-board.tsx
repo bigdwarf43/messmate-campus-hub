@@ -146,7 +146,7 @@ export function CrowdBoard() {
           <p className="mt-1 text-sm font-semibold">
             {best
               ? `Head to ${best.mess.name}: ${best.level} crowd, ${best.estimatedWaitMinutes === 0 ? "no wait" : `~${best.estimatedWaitMinutes} min wait`}`
-              : `All messes are closed. Next: ${board[0]?.nextOpening ?? "Breakfast at 07:30"}.`}
+              : `All messes are closed. Next: ${board[0]?.nextOpening ?? "Breakfast at 08:00"}.`}
           </p>
         </div>
       </div>

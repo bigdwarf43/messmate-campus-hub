@@ -14,3 +14,4 @@ export type FoodItem = {
   diet: Diet;
 };
 export type WeeklyMenu = Record<DayName, Record<MealName, readonly string[]>>;
+export type MenuData = { items: readonly FoodItem[]; schedule: WeeklyMenu };

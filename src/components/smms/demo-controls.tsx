@@ -39,9 +39,9 @@ export function DemoControls() {
     weekday: "long",
   }).format(now);
   const presets = [
-    { name: "Breakfast rush", minute: 478 },
-    { name: "Lunch peak", minute: 810 },
-    { name: "Dinner peak", minute: 1230 },
+    { name: "Breakfast rush", minute: 540 },
+    { name: "Lunch peak", minute: 828 },
+    { name: "Dinner peak", minute: 1248 },
     { name: "Quiet time", minute: 660 },
   ];
   return (
