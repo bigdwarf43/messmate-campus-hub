@@ -66,13 +66,24 @@ export function dayFactor(now: Date, meal: MealName) {
   }).format(now);
   if (meal === "Breakfast" && (day === "Saturday" || day === "Sunday")) return 0.6;
   if (meal === "Lunch" && day === "Sunday") return 1.15;
+  // Friday dinner is biryani night; weekend dinners are quieter as students eat out.
+  if (meal === "Dinner" && day === "Friday") return 1.2;
+  if (meal === "Dinner" && day === "Saturday") return 0.8;
+  if (meal === "Dinner" && day === "Sunday") return 0.9;
   return 1;
 }
+// Share of the meal window that forms the arrival rush (standard deviation of the bell curve).
+export const PEAK_SPREAD = 0.1;
+// A small steady trickle of diners throughout the meal, on top of the rush.
+export const BASE_FLOW = 0.06;
 export function arrivalWeights(length: number, random: () => number) {
   return Array.from(
     { length },
     (_, minute) =>
-      Math.exp(-0.5 * ((minute - length * 0.4) / (length * 0.16)) ** 2) * (0.85 + random() * 0.3),
+      (BASE_FLOW +
+        (1 - BASE_FLOW) *
+          Math.exp(-0.5 * ((minute - length * 0.4) / (length * PEAK_SPREAD)) ** 2)) *
+      (0.85 + random() * 0.3),
   );
 }
 export function generateArrivals(now: Date, messId: MessId, mealName: MealName) {
@@ -103,14 +114,24 @@ export function generateArrivals(now: Date, messId: MessId, mealName: MealName) 
     counts[entry.index] = (counts[entry.index] ?? 0) + 1;
   return counts;
 }
-export function crowdLevel(occupied: number, capacity: number, queue: number, thresholds: CrowdThresholds = DEFAULT_THRESHOLDS): CrowdLevel {
+export function crowdLevel(
+  occupied: number,
+  capacity: number,
+  queue: number,
+  thresholds: CrowdThresholds = DEFAULT_THRESHOLDS,
+): CrowdLevel {
   const ratio = occupied / capacity;
   if (queue > 0 || ratio >= thresholds.full / 100) return "Full";
   if (ratio >= thresholds.high / 100) return "High";
   if (ratio >= thresholds.moderate / 100) return "Moderate";
   return "Low";
 }
-export function occupancyFromRaw(raw: number, capacity: number, duration: number, thresholds: CrowdThresholds = DEFAULT_THRESHOLDS) {
+export function occupancyFromRaw(
+  raw: number,
+  capacity: number,
+  duration: number,
+  thresholds: CrowdThresholds = DEFAULT_THRESHOLDS,
+) {
   const safeRaw = Math.max(0, raw);
   const occupied = Math.min(safeRaw, capacity);
   const queue = Math.max(0, safeRaw - capacity);
@@ -176,7 +197,13 @@ export function crowdBoard(
 ) {
   return messes.map((mess) => {
     const current = estimateMess(now, mess.id, durations, scans, settings);
-    const previous = estimateMess(new Date(now.getTime() - 5 * 60000), mess.id, durations, scans, settings);
+    const previous = estimateMess(
+      new Date(now.getTime() - 5 * 60000),
+      mess.id,
+      durations,
+      scans,
+      settings,
+    );
     return {
       ...current,
       trend:
@@ -234,43 +261,121 @@ export function dateForWeekday(now: Date, index: number) {
 }
 
 export type CrowdThresholds = { moderate: number; high: number; full: number };
-export type SimulationSettings = { capacities: Record<MessId, number>; thresholds: CrowdThresholds };
+export type SimulationSettings = {
+  capacities: Record<MessId, number>;
+  thresholds: CrowdThresholds;
+};
 export const DEFAULT_THRESHOLDS: CrowdThresholds = { moderate: 40, high: 75, full: 95 };
-export const DEFAULT_SETTINGS: SimulationSettings = { capacities: { 'phase-5':350, j:250, h:200 }, thresholds: DEFAULT_THRESHOLDS };
-export const SCANS_KEY = 'smms.kiosk-scans';
-export const SETTINGS_KEY = 'smms.simulation-settings';
-export const ALERTS_KEY = 'smms.crowd-alerts';
-export const FEEDBACK_KEY = 'smms.feedback';
-export const CLOCK_KEY = 'smms.demo-clock';
+export const DEFAULT_SETTINGS: SimulationSettings = {
+  capacities: { "phase-5": 350, j: 250, h: 200 },
+  thresholds: DEFAULT_THRESHOLDS,
+};
+export const SCANS_KEY = "smms.kiosk-scans";
+export const SETTINGS_KEY = "smms.simulation-settings";
+export const ALERTS_KEY = "smms.crowd-alerts";
+export const FEEDBACK_KEY = "smms.feedback";
+export const CLOCK_KEY = "smms.demo-clock";
 export const RESET_DATA_KEYS = [SCANS_KEY, FEEDBACK_KEY, ALERTS_KEY] as const;
-export type KioskScan = ManualScan & { id:string; maskedId:string };
-export type CrowdAlert = { messId:MessId; target:'Low'|'Moderate'; above:boolean };
-export function validThresholds(value:CrowdThresholds) { return [value.moderate,value.high,value.full].every(v=>Number.isFinite(v)) && value.moderate>0 && value.moderate<value.high && value.high<value.full && value.full<=100; }
-export function parseSettings(value:unknown):SimulationSettings {
-  const result:SimulationSettings={capacities:{...DEFAULT_SETTINGS.capacities},thresholds:{...DEFAULT_THRESHOLDS}};
-  if (typeof value !== 'object' || !value) return result;
-  const capacities=Reflect.get(value,'capacities');
-  if (typeof capacities==='object' && capacities) for (const mess of messes) { const v=Reflect.get(capacities,mess.id); if (typeof v==='number' && Number.isInteger(v) && v>=1 && v<=5000) result.capacities[mess.id]=v; }
-  const thresholds=Reflect.get(value,'thresholds');
-  if (typeof thresholds==='object' && thresholds) { const m=Reflect.get(thresholds,'moderate'), h=Reflect.get(thresholds,'high'), f=Reflect.get(thresholds,'full'); if (typeof m==='number' && typeof h==='number' && typeof f==='number' && validThresholds({moderate:m,high:h,full:f})) result.thresholds={moderate:m,high:h,full:f}; }
+export type KioskScan = ManualScan & { id: string; maskedId: string };
+export type CrowdAlert = { messId: MessId; target: "Low" | "Moderate"; above: boolean };
+export function validThresholds(value: CrowdThresholds) {
+  return (
+    [value.moderate, value.high, value.full].every((v) => Number.isFinite(v)) &&
+    value.moderate > 0 &&
+    value.moderate < value.high &&
+    value.high < value.full &&
+    value.full <= 100
+  );
+}
+export function parseSettings(value: unknown): SimulationSettings {
+  const result: SimulationSettings = {
+    capacities: { ...DEFAULT_SETTINGS.capacities },
+    thresholds: { ...DEFAULT_THRESHOLDS },
+  };
+  if (typeof value !== "object" || !value) return result;
+  const capacities = Reflect.get(value, "capacities");
+  if (typeof capacities === "object" && capacities)
+    for (const mess of messes) {
+      const v = Reflect.get(capacities, mess.id);
+      if (typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= 5000)
+        result.capacities[mess.id] = v;
+    }
+  const thresholds = Reflect.get(value, "thresholds");
+  if (typeof thresholds === "object" && thresholds) {
+    const m = Reflect.get(thresholds, "moderate"),
+      h = Reflect.get(thresholds, "high"),
+      f = Reflect.get(thresholds, "full");
+    if (
+      typeof m === "number" &&
+      typeof h === "number" &&
+      typeof f === "number" &&
+      validThresholds({ moderate: m, high: h, full: f })
+    )
+      result.thresholds = { moderate: m, high: h, full: f };
+  }
   return result;
 }
-export function makeScans(messId:MessId,timestamp:number,count:number,random:()=>number,id:()=>string):KioskScan[] {
-  return Array.from({length:count},()=>({messId,timestamp,id:id(),maskedId:`IIMK-2025-••${Math.floor(random()*100).toString().padStart(2,'0')}`}));
+export function makeScans(
+  messId: MessId,
+  timestamp: number,
+  count: number,
+  random: () => number,
+  id: () => string,
+): KioskScan[] {
+  return Array.from({ length: count }, () => ({
+    messId,
+    timestamp,
+    id: id(),
+    maskedId: `IIMK-2025-••${Math.floor(random() * 100)
+      .toString()
+      .padStart(2, "0")}`,
+  }));
 }
-export function parseScans(value:unknown):KioskScan[] {
+export function parseScans(value: unknown): KioskScan[] {
   if (!Array.isArray(value)) return [];
-  return value.flatMap((v:unknown)=>{ if (typeof v!=='object' || !v) return []; const messId=Reflect.get(v,'messId'), timestamp=Reflect.get(v,'timestamp'), id=Reflect.get(v,'id'), maskedId=Reflect.get(v,'maskedId'); if (!messes.some(m=>m.id===messId) || typeof timestamp!=='number' || !Number.isFinite(timestamp) || typeof id!=='string' || typeof maskedId!=='string' || !/^IIMK-2025-••\d{2}$/.test(maskedId)) return []; return [{messId:messId as MessId,timestamp,id,maskedId}]; });
+  return value.flatMap((v: unknown) => {
+    if (typeof v !== "object" || !v) return [];
+    const messId = Reflect.get(v, "messId"),
+      timestamp = Reflect.get(v, "timestamp"),
+      id = Reflect.get(v, "id"),
+      maskedId = Reflect.get(v, "maskedId");
+    if (
+      !messes.some((m) => m.id === messId) ||
+      typeof timestamp !== "number" ||
+      !Number.isFinite(timestamp) ||
+      typeof id !== "string" ||
+      typeof maskedId !== "string" ||
+      !/^IIMK-2025-••\d{2}$/.test(maskedId)
+    )
+      return [];
+    return [{ messId: messId as MessId, timestamp, id, maskedId }];
+  });
 }
-export function alertAbove(level:CrowdLevel,target:CrowdAlert['target']) { if(level==='Closed') return null; const ranks={Low:0,Moderate:1,High:2,Full:3}; return ranks[level]>ranks[target]; }
-export function updateAlert(alert:CrowdAlert,level:CrowdLevel) {
-  const above=alertAbove(level,alert.target);
-  if(above===null) return {alert,fire:false};
-  return {alert:{...alert,above},fire:alert.above && !above};
+export function alertAbove(level: CrowdLevel, target: CrowdAlert["target"]) {
+  if (level === "Closed") return null;
+  const ranks = { Low: 0, Moderate: 1, High: 2, Full: 3 };
+  return ranks[level] > ranks[target];
 }
-export function parseAlerts(value:unknown):CrowdAlert[] {
-  if(!Array.isArray(value)) return [];
-  const result:CrowdAlert[]=[];
-  for(const v of value) { if(typeof v!=='object' || !v) continue; const messId=Reflect.get(v,'messId'),target=Reflect.get(v,'target'),above=Reflect.get(v,'above'); if(messes.some(m=>m.id===messId) && (target==='Low'||target==='Moderate') && typeof above==='boolean' && !result.some(a=>a.messId===messId)) result.push({messId:messId as MessId,target,above}); }
+export function updateAlert(alert: CrowdAlert, level: CrowdLevel) {
+  const above = alertAbove(level, alert.target);
+  if (above === null) return { alert, fire: false };
+  return { alert: { ...alert, above }, fire: alert.above && !above };
+}
+export function parseAlerts(value: unknown): CrowdAlert[] {
+  if (!Array.isArray(value)) return [];
+  const result: CrowdAlert[] = [];
+  for (const v of value) {
+    if (typeof v !== "object" || !v) continue;
+    const messId = Reflect.get(v, "messId"),
+      target = Reflect.get(v, "target"),
+      above = Reflect.get(v, "above");
+    if (
+      messes.some((m) => m.id === messId) &&
+      (target === "Low" || target === "Moderate") &&
+      typeof above === "boolean" &&
+      !result.some((a) => a.messId === messId)
+    )
+      result.push({ messId: messId as MessId, target, above });
+  }
   return result;
 }

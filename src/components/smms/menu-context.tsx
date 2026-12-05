@@ -9,6 +9,8 @@ type MenuContextValue = {
   customized: boolean;
   storageError: boolean;
   importCsv: (text: string) => void;
+  /** Replace the whole menu (validated like a CSV import). Throws with a readable message. */
+  updateMenu: (data: MenuData) => void;
   resetMenu: () => void;
 };
 const Context = createContext<MenuContextValue | null>(null);
@@ -42,6 +44,10 @@ export function MenuProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const updateMenu = (next: MenuData) => {
+    importCsv(menuToCsv(next));
+  };
+
   const resetMenu = () => {
     setData(defaultMenuData);
     setCustomized(false);
@@ -54,7 +60,7 @@ export function MenuProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <Context.Provider value={{ data, customized, storageError, importCsv, resetMenu }}>
+    <Context.Provider value={{ data, customized, storageError, importCsv, updateMenu, resetMenu }}>
       {children}
     </Context.Provider>
   );

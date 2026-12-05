@@ -1,8 +1,20 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, ArrowDownRight, Minus, Info, Sparkles, Clock, Users } from "lucide-react";
+import {
+  ArrowUpRight,
+  ArrowDownRight,
+  Minus,
+  Info,
+  Sparkles,
+  Clock,
+  Users,
+  Bell,
+  BellRing,
+  BellOff,
+} from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { crowdBoard, bestChoice, roundEstimate } from "@/lib/simulation";
+import { bestChoice, roundEstimate, type crowdBoard, type CrowdAlert } from "@/lib/simulation";
 import { useSimulation } from "./simulation-context";
 import { ClockLabel } from "./demo-controls";
 function useAnimatedNumber(value: number) {
@@ -28,6 +40,64 @@ function useAnimatedNumber(value: number) {
   }, [value]);
   return display;
 }
+function AlertBell({ data }: { data: ReturnType<typeof crowdBoard>[number] }) {
+  const { alerts, setAlert } = useSimulation();
+  const [open, setOpen] = useState(false);
+  const active = alerts.find((alert) => alert.messId === data.mess.id);
+  const choose = (target: CrowdAlert["target"] | null) => {
+    setAlert(data.mess.id, target);
+    setOpen(false);
+  };
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          className={`h-8 w-8 ${active ? "text-primary" : "text-muted-foreground"}`}
+          aria-label={
+            active
+              ? `Alert on for ${data.mess.name} (${active.target}). Change alert`
+              : `Notify me when ${data.mess.name} is less crowded`
+          }
+        >
+          {active ? <BellRing /> : <Bell />}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-64 p-3">
+        <p className="text-sm font-semibold">Notify me about {data.mess.name}</p>
+        <p className="mt-1 text-[11px] leading-5 text-muted-foreground">
+          You’ll get one alert when the crowd drops to your level. It re-arms if it gets busy again.
+        </p>
+        <div className="mt-3 grid gap-2">
+          {(
+            [
+              { target: "Low", label: "When it’s Low" },
+              { target: "Moderate", label: "When it’s Moderate or less" },
+            ] as const
+          ).map((option) => (
+            <Button
+              key={option.target}
+              size="sm"
+              variant={active?.target === option.target ? "default" : "outline"}
+              aria-pressed={active?.target === option.target}
+              onClick={() => choose(option.target)}
+            >
+              <Bell />
+              {option.label}
+            </Button>
+          ))}
+          {active && (
+            <Button size="sm" variant="ghost" onClick={() => choose(null)}>
+              <BellOff />
+              Turn off alert
+            </Button>
+          )}
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}
 function MessCard({ data }: { data: ReturnType<typeof crowdBoard>[number] }) {
   const percentage = useAnimatedNumber(data.percentage);
   const occupied = useAnimatedNumber(data.occupied);
@@ -42,10 +112,13 @@ function MessCard({ data }: { data: ReturnType<typeof crowdBoard>[number] }) {
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-base font-bold">{data.mess.name}</h3>
-        <span className="crowd-badge">
-          <span />
-          {data.level}
-        </span>
+        <div className="flex items-center gap-1">
+          <span className="crowd-badge">
+            <span />
+            {data.level}
+          </span>
+          <AlertBell data={data} />
+        </div>
       </div>
       <p className="mt-2 text-[11px] text-muted-foreground">{data.mess.location}</p>
       <div
@@ -114,9 +187,8 @@ function MessCard({ data }: { data: ReturnType<typeof crowdBoard>[number] }) {
   );
 }
 export function CrowdBoard() {
-  const { now, durations } = useSimulation();
-  if (!now) return null;
-  const board = crowdBoard(now, durations);
+  const { now, board } = useSimulation();
+  if (!now || !board) return null;
   const best = bestChoice(board);
   return (
     <section className="mt-8" aria-label="Live crowd board">

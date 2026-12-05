@@ -1,10 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PlaceholderPage } from "@/components/smms/placeholder";
+import { FeedbackPage } from "@/components/smms/feedback";
 import { pageHead } from "@/lib/smms-config";
 export const Route = createFileRoute("/feedback")({
-  head: () => pageHead("Feedback", "Student meal feedback at IIM Kozhikode."),
-  component: Page,
+  head: () => pageHead("Feedback", "Rate your meal and see what students are saying."),
+  component: FeedbackPage,
 });
-function Page() {
-  return <PlaceholderPage page="feedback" />;
-}

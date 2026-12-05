@@ -1,10 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PlaceholderPage } from "@/components/smms/placeholder";
+import { WastagePage } from "@/components/smms/wastage";
 import { pageHead } from "@/lib/smms-config";
 export const Route = createFileRoute("/wastage")({
-  head: () => pageHead("Wastage", "Food wastage tracking for campus messes."),
-  component: Page,
+  head: () =>
+    pageHead("Wastage", "Food prepared, consumed and wasted, with tomorrow's prep forecast."),
+  component: WastagePage,
 });
-function Page() {
-  return <PlaceholderPage page="wastage" />;
-}

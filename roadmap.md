@@ -22,13 +22,34 @@
 - [x] Rule tests and signed-in showcase verification
 
 # Kiosk, live settings and alerts
-- [ ] Saved individual/group entry scans, reader animation and last-15 log
-- [ ] Dining sliders (5–45), capacities, ordered thresholds and demo-data reset
-- [ ] Persistent crowd-drop subscriptions, one-shot/re-arm logic, toasts and optional browser notifications
-- [ ] Rule tests and signed-in end-to-end verification
+- [x] Saved individual/group entry scans, reader animation and last-15 log
+- [x] Dining sliders (5–45), capacities, ordered thresholds and demo-data reset
+- [x] Persistent crowd-drop subscriptions, one-shot/re-arm logic, toasts and optional browser notifications
+- [x] Rule tests and signed-in end-to-end verification
 
 # December 2026 menu and timings
-- [ ] Replace breakfast, lunch and dinner with the supplied December 2026 menu; keep current snacks
-- [ ] Apply 08:00–10:30 breakfast, 13:00–15:00 lunch, 16:30–18:00 snacks and 20:00–22:00 dinner everywhere
-- [ ] Add validated CSV import/export and browser-saved menu overrides for the whole weekly menu
-- [ ] Update simulation presets, rule tests and signed-in desktop/mobile verification
+- [x] Replace breakfast, lunch and dinner with the supplied December 2026 menu; keep current snacks
+- [x] Apply 08:00–10:30 breakfast, 13:00–15:00 lunch, 16:30–18:00 snacks and 20:00–22:00 dinner everywhere
+- [x] Add validated CSV import/export and browser-saved menu overrides for the whole weekly menu
+- [x] Staff edit mode on the Menu page: add/remove dishes, create new dishes with nutrition, CSV editor
+- [x] Update simulation presets, rule tests and signed-in desktop/mobile verification
+
+# Insights
+- [x] 4 weeks of seeded footfall history per mess per 15-minute slot
+- [x] Peak hours heatmap, today's predicted crowd chart with level bands and live dot
+- [x] Best and avoid mess + slot for each remaining meal today; weekly summary stats
+
+# Feedback
+- [x] Star ratings (overall, taste, quality, hygiene, satisfaction), dish likes/dislikes, comment
+- [x] One rating per user per meal per day; only after the meal starts (demo clock)
+- [x] ~150 seeded entries, week-over-week cards, rating charts, top/least liked dishes, recent comments
+
+# Wastage
+- [x] 14 days of prepared/consumed/wasted per meal and mess, linked to feedback ratings
+- [x] KPIs, stacked daily chart with filters, most wasted dishes with review flags
+- [x] Tomorrow's prep suggestion from forecast diners × recent consumption per diner
+- [x] Staff-only quantity logging that overrides simulated records
+
+# Polish
+- [x] About this prototype page (footer + profile menu)
+- [x] Toasts, empty states, responsive layouts, crowd levels always labelled in text

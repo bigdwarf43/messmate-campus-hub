@@ -38,10 +38,11 @@ export function DemoControls() {
     timeZone: "Asia/Kolkata",
     weekday: "long",
   }).format(now);
+  // Occupancy peaks about half a dining duration after the arrival rush (40% into each meal).
   const presets = [
-    { name: "Breakfast rush", minute: 540 },
-    { name: "Lunch peak", minute: 828 },
-    { name: "Dinner peak", minute: 1248 },
+    { name: "Breakfast rush", minute: 547 },
+    { name: "Lunch peak", minute: 840 },
+    { name: "Dinner peak", minute: 1260 },
     { name: "Quiet time", minute: 660 },
   ];
   return (

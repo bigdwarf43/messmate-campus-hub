@@ -83,7 +83,12 @@ describe("Seeded campus arrivals", () => {
   });
   it("leaves other meals unchanged", () => {
     expect(dayFactor(monday, "Breakfast")).toBe(1);
-    expect(dayFactor(new Date("2026-12-06T20:00:00+05:30"), "Dinner")).toBe(1);
+    expect(dayFactor(monday, "Dinner")).toBe(1);
+  });
+  it("varies dinner by weekday", () => {
+    expect(dayFactor(new Date("2026-12-11T20:00:00+05:30"), "Dinner")).toBe(1.2);
+    expect(dayFactor(new Date("2026-12-12T20:00:00+05:30"), "Dinner")).toBe(0.8);
+    expect(dayFactor(new Date("2026-12-06T20:00:00+05:30"), "Dinner")).toBe(0.9);
   });
 });
 describe("Occupancy and queue rules", () => {
@@ -167,10 +172,10 @@ describe("Occupancy and queue rules", () => {
   });
   it("compares trend to five minutes ago", () => {
     expect(
-      crowdBoard(new Date("2026-12-07T13:20:00+05:30")).every((m) => m.trend === "Filling up"),
+      crowdBoard(new Date("2026-12-07T13:35:00+05:30")).every((m) => m.trend === "Filling up"),
     ).toBe(true);
     expect(
-      crowdBoard(new Date("2026-12-07T14:50:00+05:30")).every((m) => m.trend === "Emptying"),
+      crowdBoard(new Date("2026-12-07T14:15:00+05:30")).every((m) => m.trend === "Emptying"),
     ).toBe(true);
   });
   it("rounds displayed estimates to the nearest five", () => {
@@ -178,7 +183,7 @@ describe("Occupancy and queue rules", () => {
     expect(roundEstimate(183)).toBe(185);
   });
   it("adjustable duration changes occupancy", () => {
-    const now = new Date("2026-12-07T13:30:00+05:30");
+    const now = new Date("2026-12-07T14:00:00+05:30");
     expect(
       estimateMess(now, "j", { ...DEFAULT_DURATIONS, Lunch: 50 }).rawOccupancy,
     ).toBeGreaterThan(estimateMess(now, "j").rawOccupancy);

@@ -1,11 +1,27 @@
 import { useEffect, useState } from "react";
-import { Clock, ChevronDown, Leaf, Flame, ArrowUpRight, Utensils } from "lucide-react";
+import {
+  Clock,
+  ChevronDown,
+  Leaf,
+  Flame,
+  ArrowUpRight,
+  Utensils,
+  Pencil,
+  X,
+  Check,
+} from "lucide-react";
+import { toast } from "sonner";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import type { DayName, MealName, FoodItem } from "@/data/menu-types";
 import { meals } from "@/lib/smms-config";
 import { useSimulation } from "./simulation-context";
 import { ClockLabel } from "./demo-controls";
+import { useMenuData } from "./menu-context";
+import { useSession } from "./session";
+import { MenuCsvEditor } from "./menu-csv-editor";
+import { MealEditor } from "./menu-editor";
+import { removeDishFromMeal } from "@/lib/menu-edit";
 import {
   days,
   getMenuDefaults,
@@ -34,10 +50,21 @@ const nutrients = [
   { key: "fat", label: "Fat", max: 30 },
   { key: "fibre", label: "Fibre", max: 10 },
 ] as const;
-function FoodCard({ item }: { item: FoodItem }) {
+function FoodCard({ item, onRemove }: { item: FoodItem; onRemove?: (() => void) | undefined }) {
   const [expanded, setExpanded] = useState(false);
   return (
-    <article className="panel overflow-hidden">
+    <article className="panel relative overflow-hidden">
+      {onRemove && (
+        <Button
+          variant="outline"
+          size="icon"
+          className="absolute top-3 right-12 z-10 h-8 w-8 text-destructive"
+          onClick={onRemove}
+          aria-label={`Remove ${item.name} from this meal`}
+        >
+          <X />
+        </Button>
+      )}
       <Button
         variant="ghost"
         className="food-card-trigger"
@@ -88,6 +115,10 @@ function FoodCard({ item }: { item: FoodItem }) {
 }
 export function MenuPage() {
   const { now } = useSimulation();
+  const { data, updateMenu, customized } = useMenuData();
+  const { session } = useSession();
+  const staff = session?.role === "Mess Staff";
+  const [editing, setEditing] = useState(false);
   const [selection, setSelection] = useState<{ day: DayName; meal: MealName } | null>(null);
   const [filter, setFilter] = useState<MenuFilter>("All");
   const defaults = now ? getMenuDefaults(now) : null;
@@ -101,7 +132,15 @@ export function MenuPage() {
   }, [clockDay, clockMeal]);
   if (!selection)
     return <div className="py-8 text-sm text-muted-foreground">Loading campus menu…</div>;
-  const items = getMenuItems(selection.day, selection.meal);
+  const items = getMenuItems(selection.day, selection.meal, data);
+  const remove = (item: FoodItem) => {
+    try {
+      updateMenu(removeDishFromMeal(data, selection.day, selection.meal, item.id));
+      toast.success(`${item.name} removed`);
+    } catch (cause) {
+      toast.error(cause instanceof Error ? cause.message : "Couldn't remove the dish.");
+    }
+  };
   const visible = filterMenu(items, filter);
   const totals = mealTotals(items);
   const timing = meals.find((meal) => meal.name === selection.meal);
@@ -114,11 +153,30 @@ export function MenuPage() {
             A fresh look at what’s on your plate.
           </p>
         </div>
-        <span className="mt-2 flex items-center gap-2 text-xs text-primary">
-          <Utensils size={15} />
-          Common menu · All three messes
-        </span>
+        <div className="mt-2 flex flex-wrap items-center gap-3">
+          <span className="flex items-center gap-2 text-xs text-primary">
+            <Utensils size={15} />
+            Common menu · All three messes
+            {customized && (
+              <span className="rounded-full bg-accent px-2 py-0.5 text-[10px] text-moderate">
+                Edited
+              </span>
+            )}
+          </span>
+          {staff && (
+            <Button
+              size="sm"
+              variant={editing ? "default" : "outline"}
+              aria-pressed={editing}
+              onClick={() => setEditing(!editing)}
+            >
+              {editing ? <Check /> : <Pencil />}
+              {editing ? "Done editing" : "Edit menu"}
+            </Button>
+          )}
+        </div>
       </div>
+      {staff && editing && <MenuCsvEditor />}
       <div className="mt-4">
         <ClockLabel />
       </div>
@@ -191,9 +249,19 @@ export function MenuPage() {
         aria-label="Food items"
       >
         {visible.map((item) => (
-          <FoodCard key={`${selection.day}-${selection.meal}-${item.id}`} item={item} />
+          <FoodCard
+            key={`${selection.day}-${selection.meal}-${item.id}`}
+            item={item}
+            onRemove={staff && editing ? () => remove(item) : undefined}
+          />
         ))}
       </div>
+      {staff && editing && <MealEditor day={selection.day} meal={selection.meal} />}
+      {!staff && (
+        <p className="mt-4 text-[11px] text-muted-foreground">
+          Mess staff can edit the menu: switch to “Mess Staff” in the profile menu.
+        </p>
+      )}
       {!visible.length && (
         <div className="py-14 text-center">
           <Leaf className="mx-auto mb-3 text-primary" />
@@ -239,9 +307,10 @@ export function MenuPage() {
   );
 }
 export function MenuPreview({ now }: { now: Date | null }) {
+  const { data } = useMenuData();
   if (!now) return null;
   const defaults = getMenuDefaults(now);
-  const preview = getMenuItems(defaults.previewDay, defaults.meal).slice(0, 5);
+  const preview = getMenuItems(defaults.previewDay, defaults.meal, data).slice(0, 5);
   return (
     <section className="mt-8" aria-label="Today's menu">
       <div className="mb-4 flex items-center justify-between gap-3">

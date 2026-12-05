@@ -11,6 +11,9 @@ import {
   LogOut,
   GraduationCap,
   MapPin,
+  Bell,
+  BellOff,
+  Info,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,8 +28,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useSession } from "./session";
 import { Brand, Login, PrototypePill } from "./login";
-import { SimulationProvider } from "./simulation-context";
+import { SimulationProvider, useSimulation } from "./simulation-context";
+import { DemoDataProvider } from "./demo-data-context";
 import { DemoControls } from "./demo-controls";
+import { Toaster } from "@/components/ui/sonner";
+import { messes } from "@/lib/smms-config";
 const navigation = [
   { to: "/", label: "Home", icon: Home },
   { to: "/menu", label: "Menu", icon: Utensils },
@@ -39,12 +45,16 @@ const navigation = [
 export function AppShell() {
   return (
     <SimulationProvider>
-      <AppShellContent />
+      <DemoDataProvider>
+        <AppShellContent />
+        <Toaster position="top-center" />
+      </DemoDataProvider>
     </SimulationProvider>
   );
 }
 function AppShellContent() {
   const { session, ready, logout, setRole } = useSession();
+  const { alerts, setAlert } = useSimulation();
   const { pathname } = useLocation();
   if (!ready)
     return (
@@ -54,7 +64,9 @@ function AppShellContent() {
     );
   if (!session) return <Login />;
   const name = session.email.split("@")[0] ?? "student";
-  const page = navigation.find((item) => item.to === pathname)?.label ?? "SMMS";
+  const page =
+    navigation.find((item) => item.to === pathname)?.label ??
+    (pathname === "/about" ? "About this prototype" : "SMMS");
   return (
     <div>
       <aside className="app-sidebar">
@@ -142,6 +154,40 @@ function AppShellContent() {
                   <DropdownMenuRadioItem value="Mess Staff">Mess Staff</DropdownMenuRadioItem>
                 </DropdownMenuRadioGroup>
                 <DropdownMenuSeparator />
+                <DropdownMenuLabel className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <Bell size={13} />
+                  Crowd alerts
+                </DropdownMenuLabel>
+                {alerts.length ? (
+                  alerts.map((alert) => (
+                    <DropdownMenuItem
+                      key={alert.messId}
+                      onSelect={(event) => {
+                        event.preventDefault();
+                        setAlert(alert.messId, null);
+                      }}
+                      aria-label={`Remove alert for ${messes.find((m) => m.id === alert.messId)?.name}`}
+                    >
+                      <BellOff />
+                      <span className="flex-1 text-xs">
+                        {messes.find((m) => m.id === alert.messId)?.name} ·{" "}
+                        {alert.target === "Low" ? "Low" : "Moderate or less"}
+                      </span>
+                      <span className="text-[10px] text-muted-foreground">Remove</span>
+                    </DropdownMenuItem>
+                  ))
+                ) : (
+                  <p className="px-2 pb-2 text-[11px] leading-5 text-muted-foreground">
+                    No alerts yet. Tap the bell on a mess card on Home.
+                  </p>
+                )}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link to="/about">
+                    <Info />
+                    About this prototype
+                  </Link>
+                </DropdownMenuItem>
                 <DropdownMenuItem onSelect={logout}>
                   <LogOut />
                   Log out
@@ -154,7 +200,12 @@ function AppShellContent() {
           <Outlet />
         </main>
         <footer className="hidden px-[42px] pb-7 text-[11px] text-muted-foreground sm:flex sm:justify-between">
-          <span>SMMS · IIM Kozhikode</span>
+          <span className="flex items-center gap-3">
+            SMMS · IIM Kozhikode
+            <Link to="/about" className="underline-offset-4 hover:text-primary hover:underline">
+              About this prototype
+            </Link>
+          </span>
           <span className="flex items-center gap-1.5">
             <GraduationCap size={13} />
             Thoughtful dining, together.

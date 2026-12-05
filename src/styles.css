@@ -499,6 +499,223 @@
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
+/* ── Forms ───────────────────────────────────────────── */
+.form-select {
+  display: block;
+  width: 100%;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--foreground);
+  padding: 0 12px;
+  font-size: 14px;
+  outline: none;
+}
+.form-select:focus-visible {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 14%, transparent);
+}
+
+/* ── Scanner kiosk ───────────────────────────────────── */
+.card-reader {
+  display: block;
+  width: 100%;
+  padding: 34px 20px;
+  border-radius: 20px;
+  text-align: center;
+  color: var(--primary-foreground);
+  background:
+    radial-gradient(
+      circle at 50% 0%,
+      color-mix(in oklab, var(--saffron) 22%, transparent),
+      transparent 60%
+    ),
+    var(--primary);
+  box-shadow:
+    inset 0 -6px 0 color-mix(in oklab, black 18%, transparent),
+    0 10px 30px color-mix(in oklab, var(--primary) 25%, transparent);
+  transition:
+    transform 0.12s ease,
+    background-color 0.3s ease;
+  cursor: pointer;
+}
+.card-reader:hover {
+  transform: translateY(-1px);
+}
+.card-reader:active {
+  transform: translateY(2px) scale(0.995);
+}
+.card-reader:focus-visible {
+  outline: 3px solid var(--saffron);
+  outline-offset: 3px;
+}
+.card-reader-success {
+  background:
+    radial-gradient(circle at 50% 0%, color-mix(in oklab, white 18%, transparent), transparent 60%),
+    var(--low);
+}
+.card-reader-screen {
+  display: inline-grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  border: 2px dashed color-mix(in oklab, white 55%, transparent);
+  animation: reader-pulse 2.2s ease-in-out infinite;
+}
+.card-reader-success .card-reader-screen {
+  border-style: solid;
+  animation: none;
+}
+.reader-pop {
+  animation: reader-pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.scan-row:first-child {
+  animation: appear 0.35s ease-out;
+}
+@keyframes reader-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, white 30%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 12px color-mix(in oklab, white 0%, transparent);
+  }
+}
+@keyframes reader-pop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* ── Insights heatmap ────────────────────────────────── */
+.heatmap-scroll {
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+.heatmap {
+  display: grid;
+  gap: 3px;
+  min-width: 720px;
+  align-items: center;
+}
+.heatmap-meal {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2px;
+}
+.heatmap-day {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+.heatmap-day.today {
+  color: var(--primary);
+  font-weight: 700;
+}
+.heatmap-cell {
+  height: 26px;
+  border-radius: 5px;
+  background: color-mix(in oklab, var(--crowd-color) var(--intensity), var(--card));
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+.heatmap-cell:hover {
+  transform: scale(1.12);
+  box-shadow:
+    0 0 0 2px var(--card),
+    0 0 0 3px var(--crowd-color);
+}
+.heatmap-cell.meal-start {
+  margin-left: 6px;
+}
+.heatmap-time {
+  font-size: 9px;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+  overflow: visible;
+  height: 14px;
+}
+.legend-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--crowd-color) 70%, var(--card));
+}
+
+/* ── Feedback ────────────────────────────────────────── */
+.star-button {
+  padding: 2px;
+  border-radius: 6px;
+  transition: transform 0.1s ease;
+}
+.star-button:hover {
+  transform: scale(1.15);
+}
+.star-button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+.dish-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 3px 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+}
+.dish-chip button {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: var(--muted-foreground);
+}
+.dish-chip button:hover {
+  background: var(--muted);
+}
+.dish-chip button:focus-visible {
+  outline: 2px solid var(--primary);
+}
+.dish-chip.loved {
+  border-color: var(--low);
+  background: color-mix(in oklab, var(--low) 8%, var(--card));
+}
+.dish-chip.loved button[aria-pressed="true"] {
+  color: var(--low);
+  background: color-mix(in oklab, var(--low) 14%, var(--card));
+}
+.dish-chip.disliked {
+  border-color: var(--full);
+  background: color-mix(in oklab, var(--full) 6%, var(--card));
+}
+.dish-chip.disliked button[aria-pressed="true"] {
+  color: var(--full);
+  background: color-mix(in oklab, var(--full) 12%, var(--card));
+}
+
+/* ── Wastage ─────────────────────────────────────────── */
+.review-flag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  color: var(--high);
+  background: color-mix(in oklab, var(--high) 10%, var(--card));
+  white-space: nowrap;
+}
 @media (min-width: 641px) and (max-width: 1000px) {
   .crowd-card {
     padding: 16px 12px;
